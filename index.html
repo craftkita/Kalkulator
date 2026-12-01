@@ -182,10 +182,12 @@
             border-radius: 999px;
         }
 
-        /* Admin Banner Indicator */
+        /* =========================================
+           ADMIN CONTROL BANNER (BACKUP & RESTORE)
+           ========================================= */
         .admin-banner {
             max-width: 1120px;
-            margin: -16px auto 20px auto;
+            margin: -16px auto 22px auto;
             padding: 0 20px;
             display: none;
         }
@@ -196,17 +198,85 @@
         }
 
         .admin-banner-inner {
-            background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(99, 102, 241, 0.12) 100%);
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%);
             border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 14px;
-            padding: 10px 18px;
+            border-radius: 16px;
+            padding: 12px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 12px;
+        }
+
+        .admin-banner-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             font-size: 0.82rem;
             color: #fde68a;
             font-weight: 600;
+        }
+
+        .admin-tools-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-admin-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(15, 15, 19, 0.85);
+            color: var(--text-primary);
+        }
+
+        .btn-admin-tool:hover {
+            border-color: var(--accent-bright);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-admin-tool.emerald {
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #34d399;
+        }
+
+        .btn-admin-tool.emerald:hover {
+            background: var(--emerald);
+            color: white;
+            border-color: var(--emerald);
+        }
+
+        .btn-admin-tool.indigo {
+            border-color: rgba(99, 102, 241, 0.4);
+            color: var(--accent-bright);
+        }
+
+        .btn-admin-tool.indigo:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn-admin-tool.danger {
+            border-color: rgba(244, 63, 94, 0.35);
+            color: #fb7185;
+        }
+
+        .btn-admin-tool.danger:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
         }
 
         /* =========================================
@@ -1080,6 +1150,9 @@
 </head>
 <body>
 
+    <!-- Hidden File Input untuk Import Katalog JSON -->
+    <input type="file" id="importCatalogInput" accept=".json,application/json" style="display: none;" onchange="handleImportCatalog(event)">
+
     <!-- SECTION 1: STICKY GLASS NAVBAR -->
     <header class="navbar">
         <div class="navbar-inner">
@@ -1118,11 +1191,40 @@
         </div>
     </header>
 
-    <!-- ADMIN MODE INDICATOR BANNER -->
+    <!-- ADMIN CONTROL BANNER (BACKUP, RESTORE & SYNC TOOLS) -->
     <div class="admin-banner" id="adminBanner">
         <div class="admin-banner-inner">
-            <span>🛡️ Mode Admin Aktif — Anda dapat menambah, mengubah nama/harga, dan menghapus produk katalog.</span>
-            <button class="btn-sm" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fde68a;" onclick="logoutAdmin()">Keluar Mode Admin</button>
+            <div class="admin-banner-info">
+                <span>🛡️ Mode Admin Aktif — Kelola Katalog & Backup Data</span>
+            </div>
+            <div class="admin-tools-group">
+                <button class="btn-admin-tool emerald" onclick="exportCatalogJSON()" title="Unduh file cadangan katalog (.json)">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Export Katalog (.JSON)</span>
+                </button>
+                <button class="btn-admin-tool indigo" onclick="triggerImportCatalog()" title="Muat file cadangan katalog (.json)">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Import Katalog</span>
+                </button>
+                <button class="btn-admin-tool" onclick="copyCatalogCodeForGitHub()" title="Salin kode array produk untuk ditempel ke file index.html GitHub">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span>Salin Kode GitHub</span>
+                </button>
+                <button class="btn-admin-tool danger" onclick="logoutAdmin()">
+                    <span>Logout</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1365,7 +1467,7 @@
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.remove('show');
-            }, 2600);
+            }, 2800);
         }
 
         // ==========================================
@@ -1424,6 +1526,89 @@
             sessionStorage.removeItem('olshop_is_admin');
             updateAdminUI();
             showToast('Keluar dari Mode Admin');
+        }
+
+        // ==========================================
+        // EXPORT & IMPORT KATALOG (.JSON) + COPY GITHUB CODE
+        // ==========================================
+        function exportCatalogJSON() {
+            if (!isAdmin) return;
+            const backupPayload = {
+                app: "Kalkulator_Olshop_Catalog",
+                exportedAt: new Date().toISOString(),
+                totalProducts: products.length,
+                products: products
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPayload, null, 2));
+            const downloadAnchor = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `Katalog_Olshop_${today}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+
+            showToast('File cadangan katalog (.json) berhasil diunduh!');
+        }
+
+        function triggerImportCatalog() {
+            if (!isAdmin) return;
+            document.getElementById('importCatalogInput').value = '';
+            document.getElementById('importCatalogInput').click();
+        }
+
+        function handleImportCatalog(event) {
+            if (!isAdmin) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Mendukung format object { products: [...] } maupun array langsung [...]
+                    const importedList = Array.isArray(parsed) ? parsed : parsed.products;
+
+                    if (!Array.isArray(importedList) || importedList.length === 0) {
+                        throw new Error("Format tidak valid");
+                    }
+
+                    const validItems = importedList
+                        .filter(item => item && typeof item.name === 'string' && !isNaN(Number(item.price)))
+                        .map((item, idx) => ({
+                            id: item.id || (Date.now() + idx),
+                            name: item.name.trim(),
+                            price: Number(item.price)
+                        }));
+
+                    if (validItems.length === 0) {
+                        throw new Error("Tidak ada produk valid di dalam file");
+                    }
+
+                    if (confirm(`Ditemukan ${validItems.length} produk di dalam file. Ganti katalog saat ini dengan data dari file?`)) {
+                        products = validItems;
+                        cart = [];
+                        saveCatalog();
+                        renderCatalog();
+                        renderCart();
+                        showToast(`Berhasil mengimpor ${validItems.length} produk!`);
+                    }
+                } catch (err) {
+                    showToast('Gagal mengimpor! Pastikan file .json katalog valid.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function copyCatalogCodeForGitHub() {
+            if (!isAdmin) return;
+            const formattedArray = JSON.stringify(products, null, 4);
+            const codeSnippet = `const defaultProducts = ${formattedArray};`;
+
+            navigator.clipboard.writeText(codeSnippet).then(() => {
+                showToast('Kode JS disalin! Tempel ke defaultProducts di index.html GitHub');
+            });
         }
 
         // ==========================================
@@ -1500,7 +1685,6 @@
                 saveCatalog();
             }
 
-            // Sinkronkan jika produk sedang berada di keranjang hitungan
             const cartIndex = cart.findIndex(c => c.id === id);
             if (cartIndex !== -1) {
                 cart[cartIndex].name = newName;
@@ -1562,7 +1746,6 @@
                 tile.className = `product-tile ${inCartItem ? 'in-cart' : ''}`;
                 tile.onclick = () => addToCart(prod);
 
-                // Tombol Edit & Hapus hanya dirender jika Admin sedang login
                 const adminButtonsHtml = isAdmin ? `
                     <div class="admin-tile-actions">
                         <button class="btn-tile-icon btn-tile-edit" onclick="openEditModal(event, ${prod.id})" title="Edit nama/harga">✎</button>
